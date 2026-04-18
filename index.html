@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>kampung.keys 🫶🏼</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow:#FFD600; --bg:#111; --bg2:#1C1C1C; --bg3:#262626; --bg4:#2E2E2E;
+    --text-dim:rgba(255,214,0,0.55); --text-muted:rgba(255,255,255,0.25);
+    --white:#fff; --green:#00E676; --coral:#FF6B6B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;background:var(--bg);font-family:'Nunito',sans-serif;overflow:hidden;user-select:none;}
+  #app{width:100vw;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+
+  /* TOP BAR */
+  #topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-bottom:1px solid rgba(255,214,0,0.1);z-index:10;flex-shrink:0;gap:6px;}
+  #logo{font-family:'Fredoka One',cursive;font-size:17px;color:var(--yellow);display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  #logo .le{font-size:20px;}
+  #logo span{color:rgba(255,214,0,0.4);font-size:12px;}
+  #mode-tabs{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;}
+  .tab{background:var(--bg3);border:1.5px solid transparent;color:rgba(255,255,255,0.35);font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;padding:4px 9px;border-radius:20px;cursor:pointer;transition:all .2s;}
+  .tab.active{background:var(--yellow);color:#111;border-color:var(--yellow);}
+  .tab:hover:not(.active){border-color:rgba(255,214,0,0.4);color:var(--text-dim);}
+  #right-btns{display:flex;gap:4px;align-items:center;flex-shrink:0;}
+  .topbtn{background:var(--bg3);border:1.5px solid rgba(255,214,0,0.3);color:var(--yellow);font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;padding:4px 9px;border-radius:16px;cursor:pointer;transition:all .2s;}
+  .topbtn:hover{background:var(--bg4);}
+
+  /* POTTY BANNER */
+  #potty-banner{display:none;align-items:center;gap:8px;background:#1F1A00;border-left:3px solid var(--yellow);padding:7px 12px;font-size:12px;color:var(--yellow);font-weight:800;flex-shrink:0;z-index:9;}
+  #potty-banner.show{display:flex;}
+  .pans{background:var(--bg3);border:1.5px solid var(--yellow);color:var(--yellow);font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;padding:3px 9px;border-radius:9px;cursor:pointer;}
+  .pans:hover{background:var(--yellow);color:#111;}
+
+  /* STAGE */
+  #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:10px 14px;}
+
+  /* ABC + NUM shared */
+  .letter-view{display:flex;flex-direction:column;align-items:center;width:100%;}
+  .big-char{font-family:'Fredoka One',cursive;font-size:clamp(90px,20vw,170px);color:var(--yellow);line-height:1;}
+  .big-char.pop{animation:lpop .35s cubic-bezier(.36,.07,.19,.97);}
+  @keyframes lpop{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(-3deg)}60%{transform:scale(.95) rotate(2deg)}100%{transform:scale(1)}}
+  .sub-line{font-size:clamp(12px,2.6vw,17px);color:var(--text-dim);font-weight:800;margin-top:-2px;margin-bottom:11px;letter-spacing:.4px;text-align:center;}
+  .cards-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px;}
+  .wcard{background:var(--bg3);border:1.5px solid rgba(255,214,0,0.2);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .18s;min-width:72px;animation:cin .3s ease both;}
+  .wcard:hover{border-color:var(--yellow);background:var(--bg4);transform:translateY(-2px);}
+  @keyframes cin{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+  .wcard:nth-child(2){animation-delay:.05s}.wcard:nth-child(3){animation-delay:.1s}.wcard:nth-child(4){animation-delay:.15s}
+  .ce{font-size:28px;line-height:1;}.cw{font-size:12px;font-weight:800;color:var(--yellow);text-align:center;}
+  .ct{font-size:9px;font-weight:900;letter-spacing:.8px;padding:2px 6px;border-radius:5px;color:#111;}
+  .tag-food{background:#FF9800}.tag-animal{background:#66BB6A}.tag-space{background:#7986CB}
+  .tag-sport{background:#26C6DA}.tag-tech{background:#EF5350}.tag-crypto{background:#FFD600}
+  .tag-finance{background:#AB47BC}.tag-world{background:#8D6E63}.tag-count{background:#00E676}.tag-real{background:#FF9800}
+  .smash-ct{font-size:11px;color:var(--text-muted);font-weight:800;margin-top:11px;}
+
+  /* NUMBERS extra */
+  #dot-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px;min-height:28px;}
+  #dot-visual{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:280px;}
+  .dot{width:17px;height:17px;background:var(--yellow);border-radius:50%;animation:din .2s ease both;}
+  @keyframes din{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  #count-btns{display:flex;gap:10px;margin-top:8px;}
+  .cbtn{background:var(--bg3);border:1.5px solid rgba(255,214,0,0.3);color:var(--yellow);font-family:'Fredoka One',cursive;font-size:16px;padding:8px 18px;border-radius:12px;cursor:pointer;transition:all .18s;}
+  .cbtn:hover{background:var(--yellow);color:#111;}
+
+  /* SONGS */
+  #song-view{display:none;flex-direction:column;align-items:center;width:100%;gap:10px;}
+  #song-title{font-family:'Fredoka One',cursive;font-size:clamp(18px,4vw,30px);color:var(--yellow);text-align:center;}
+  #song-hint{font-size:11px;color:var(--text-muted);font-weight:700;}
+  #song-bars{width:100%;max-width:340px;height:60px;display:flex;align-items:flex-end;justify-content:center;gap:4px;}
+  .bar{width:11px;background:var(--yellow);border-radius:3px 3px 0 0;animation:bnc var(--d,.6s) ease-in-out infinite alternate;animation-play-state:paused;}
+  .bar.play{animation-play-state:running;}
+  @keyframes bnc{from{transform:scaleY(.1)}to{transform:scaleY(1)}}
+  #song-list{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px;}
+  .sitem{background:var(--bg3);border:1.5px solid rgba(255,214,0,0.15);border-radius:11px;padding:8px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .18s;}
+  .sitem:hover,.sitem.active{border-color:var(--yellow);background:var(--bg4);}
+  .sbadge{background:var(--yellow);color:#111;font-family:'Fredoka One',cursive;font-size:13px;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .sname{font-size:12px;font-weight:800;color:var(--white);}
+  .ssub{font-size:10px;color:var(--text-muted);font-weight:700;}
+
+  /* SONG MODAL */
+  #song-modal{display:none;position:absolute;inset:0;z-index:40;background:rgba(0,0,0,0.94);flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+  #song-modal.open{display:flex;}
+  #song-iframe-wrap{width:min(560px,90vw);border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000;}
+  #song-iframe-wrap iframe{width:100%;height:100%;border:none;}
+  #song-close-btn{background:var(--bg3);border:1.5px solid var(--yellow);color:var(--yellow);font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:10px 28px;border-radius:12px;cursor:pointer;}
+  #song-close-btn:hover{background:var(--yellow);color:#111;}
+
+  /* MY DAY */
+  #myday-view{display:none;flex-direction:column;align-items:center;width:100%;gap:11px;}
+  #myday-hdr{font-family:'Fredoka One',cursive;font-size:clamp(17px,3.5vw,26px);color:var(--yellow);text-align:center;}
+  #photo-strip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .pslot{width:85px;height:85px;border-radius:12px;border:1.5px solid rgba(255,214,0,0.2);background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;}
+  .pslot img{width:100%;height:100%;object-fit:cover;}
+  #feel-prompt{font-size:clamp(12px,2.6vw,15px);font-weight:800;color:var(--white);text-align:center;}
+  #feel-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+  .fbtn{background:var(--bg3);border:1.5px solid rgba(255,214,0,0.15);border-radius:12px;padding:7px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .18s;min-width:55px;}
+  .fbtn:hover{border-color:var(--yellow);transform:scale(1.08);}
+  .fbtn.chosen{border-color:var(--yellow);background:var(--bg4);}
+  .fe{font-size:24px;}.fl{font-size:9px;font-weight:800;color:var(--text-dim);}
+  #upload-btn{background:var(--bg3);border:1.5px dashed rgba(255,214,0,0.3);color:var(--text-dim);font-family:'Nunito',sans-serif;font-weight:800;font-size:11px;padding:7px 16px;border-radius:10px;cursor:pointer;}
+  #upload-btn:hover{border-color:var(--yellow);color:var(--yellow);}
+
+  /* POTTY */
+  #potty-view{display:none;flex-direction:column;align-items:center;width:100%;gap:11px;}
+  #pt-mascot{font-size:60px;animation:wbl 2s ease-in-out infinite;}
+  @keyframes wbl{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  #pt-msg{font-family:'Fredoka One',cursive;font-size:clamp(17px,3.5vw,24px);color:var(--yellow);text-align:center;max-width:300px;}
+  #pt-sub{font-size:11px;color:var(--text-muted);font-weight:700;}
+  #pt-btns{display:flex;gap:13px;}
+  .pbig{border:none;border-radius:17px;padding:14px 26px;font-family:'Fredoka One',cursive;font-size:19px;cursor:pointer;transition:transform .15s;}
+  .pbig:active{transform:scale(.94);}
+  #pyes{background:var(--green);color:#111;}
+  #pno{background:var(--bg3);border:1.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);}
+  #pt-log{max-width:280px;width:100%;}
+  #pt-log-title{font-size:10px;color:var(--text-muted);font-weight:900;letter-spacing:1px;margin-bottom:4px;text-align:center;}
+  #pt-log-entries{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;}
+  .loge{background:var(--bg3);border-radius:7px;padding:2px 7px;font-size:10px;font-weight:800;}
+  .ly{color:var(--green);}.ln{color:rgba(255,255,255,0.3);}
+
+  /* PARENT PANEL */
+  #pp{display:none;position:absolute;inset:0;z-index:100;background:rgba(0,0,0,0.93);flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+  #pp.open{display:flex;}
+  #pp-inner{background:var(--bg2);border:1.5px solid rgba(255,214,0,0.2);border-radius:18px;padding:20px;width:100%;max-width:390px;max-height:84vh;overflow-y:auto;}
+  .pt{font-family:'Fredoka One',cursive;font-size:19px;color:var(--yellow);margin-bottom:15px;}
+  .ps{margin-bottom:14px;}
+  .pl{font-size:10px;font-weight:900;color:var(--text-muted);letter-spacing:1px;margin-bottom:6px;}
+  .pi{width:100%;background:var(--bg3);border:1px solid rgba(255,214,0,0.2);color:var(--white);font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;padding:7px 11px;border-radius:9px;outline:none;}
+  .pi:focus{border-color:var(--yellow);}
+  .tr{display:flex;align-items:center;justify-content:space-between;padding:4px 0;}
+  .tl{font-size:12px;font-weight:700;color:rgba(255,255,255,0.7);}
+  .tog{position:relative;width:33px;height:18px;}
+  .tog input{opacity:0;width:0;height:0;}
+  .ts{position:absolute;inset:0;background:var(--bg4);border-radius:18px;cursor:pointer;transition:.2s;}
+  .ts:before{content:'';position:absolute;width:12px;height:12px;left:3px;top:3px;background:#888;border-radius:50%;transition:.2s;}
+  .tog input:checked+.ts{background:var(--yellow);}
+  .tog input:checked+.ts:before{transform:translateX(15px);background:#111;}
+  .pclose{width:100%;background:var(--bg3);border:1.5px solid rgba(255,214,0,0.2);color:var(--yellow);font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:10px;border-radius:11px;cursor:pointer;transition:background .2s;margin-top:4px;}
+  .pclose:hover{background:var(--bg4);}
+
+  /* CELEBRATE */
+  #cel{display:none;position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;}
+  .cp{position:absolute;border-radius:2px;animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+  /* BG */
+  #bgp{position:absolute;inset:0;pointer-events:none;z-index:0;}
+  .ptc{position:absolute;border-radius:50%;background:rgba(255,214,0,0.04);animation:dft linear infinite;}
+  @keyframes dft{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100px) scale(1.2);opacity:0}}
+  #stage>*{position:relative;z-index:1;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bgp"></div>
+
+  <div id="topbar">
+    <div id="logo"><span class="le">🫶🏼</span>kampung<span>.keys</span></div>
+    <div id="mode-tabs">
+      <button class="tab active" onclick="setMode('abc')">ABC</button>
+      <button class="tab" onclick="setMode('num')">123</button>
+      <button class="tab" onclick="setMode('song')">SONGS</button>
+      <button class="tab" onclick="setMode('myday')">MY DAY</button>
+      <button class="tab" onclick="setMode('potty')">POTTY</button>
+    </div>
+    <div id="right-btns">
+      <button class="topbtn" onclick="toggleFS()" id="fsbtn">⛶ FS</button>
+      <button class="topbtn" id="pbtn" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold(event)" ontouchend="endHold()">PARENT</button>
+    </div>
+  </div>
+
+  <div id="potty-banner">
+    <span>🚽</span><span id="pb-msg">Time to try the potty!</span>
+    <button class="pans" onclick="pottyAns(true)">YES!</button>
+    <button class="pans" onclick="pottyAns(false)">Not now</button>
+  </div>
+
+  <div id="stage">
+
+    <!-- ABC -->
+    <div id="abc-view" class="letter-view">
+      <div id="big-letter" class="big-char">?</div>
+      <div id="ph-line" class="sub-line">press any letter key!</div>
+      <div id="word-cards" class="cards-row"></div>
+      <div id="abc-ct" class="smash-ct"></div>
+    </div>
+
+    <!-- NUMBERS -->
+    <div id="num-view" class="letter-view" style="display:none">
+      <div id="big-num" class="big-char">?</div>
+      <div id="num-line" class="sub-line">press a number key — or count up!</div>
+      <div id="dot-wrap">
+        <div id="dot-visual"></div>
+      </div>
+      <div id="num-cards" class="cards-row"></div>
+      <div id="count-btns">
+        <button class="cbtn" onclick="countStep(-1)">− less</button>
+        <button class="cbtn" onclick="countStep(1)">+ more</button>
+      </div>
+      <div id="num-ct" class="smash-ct"></div>
+    </div>
+
+    <!-- SONGS -->
+    <div id="song-view">
+      <div id="song-title">Songs!</div>
+      <div id="song-hint">Press key or tap a song</div>
+      <div id="song-bars"></div>
+      <div id="song-list"></div>
+    </div>
+
+    <!-- MY DAY -->
+    <div id="myday-view">
+      <div id="myday-hdr">How was your day?</div>
+      <div id="photo-strip"></div>
+      <div id="feel-prompt">How did this make you feel?</div>
+      <div id="feel-btns">
+        <div class="fbtn" onclick="logFeel('happy',this)"><span class="fe">😄</span><span class="fl">Happy</span></div>
+        <div class="fbtn" onclick="logFeel('loved',this)"><span class="fe">🥰</span><span class="fl">Loved</span></div>
+        <div class="fbtn" onclick="logFeel('silly',this)"><span class="fe">🤪</span><span class="fl">Silly</span></div>
+        <div class="fbtn" onclick="logFeel('tired',this)"><span class="fe">😴</span><span class="fl">Tired</span></div>
+        <div class="fbtn" onclick="logFeel('scared',this)"><span class="fe">😨</span><span class="fl">Scared</span></div>
+      </div>
+      <button id="upload-btn" onclick="document.getElementById('fup').click()">+ Add today's photos</button>
+      <input type="file" id="fup" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+    </div>
+
+    <!-- POTTY -->
+    <div id="potty-view">
+      <div id="pt-mascot">🚽</div>
+      <div id="pt-msg">Time to try the potty!</div>
+      <div id="pt-sub">Next reminder in 45 min</div>
+      <div id="pt-btns">
+        <button class="pbig" id="pyes" onclick="pottyAns(true)">Yes! 🎉</button>
+        <button class="pbig" id="pno" onclick="pottyAns(false)">Not yet</button>
+      </div>
+      <div id="pt-log"><div id="pt-log-title">TODAY'S LOG</div><div id="pt-log-entries"></div></div>
+    </div>
+
+  </div><!-- /stage -->
+
+  <!-- SONG MODAL -->
+  <div id="song-modal">
+    <div id="song-iframe-wrap"><iframe id="song-iframe" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>
+    <button id="song-close-btn" onclick="closeSongModal()">✕ Close song</button>
+  </div>
+
+  <!-- PARENT PANEL -->
+  <div id="pp">
+    <div id="pp-inner">
+      <div class="pt">🫶🏼 Parent Panel</div>
+      <div class="ps"><div class="pl">TODDLER'S NAME</div><input class="pi" id="tname" type="text" placeholder="e.g. Mia" oninput="sv('toddlerName',this.value)"></div>
+      <div class="ps"><div class="pl">POTTY INTERVAL</div>
+        <select class="pi" id="pi-sel" onchange="sv('pottyInterval',this.value)">
+          <option value="20">Every 20 min</option><option value="30">Every 30 min</option>
+          <option value="45" selected>Every 45 min</option><option value="60">Every 60 min</option><option value="90">Every 90 min</option>
+        </select>
+      </div>
+      <div class="ps"><div class="pl">MODULES</div>
+        <div class="tr"><span class="tl">Crypto Easter eggs</span><label class="tog"><input type="checkbox" id="tc" checked onchange="sv('cryptoWords',this.checked)"><span class="ts"></span></label></div>
+        <div class="tr"><span class="tl">Finance words (ROI, Yield…)</span><label class="tog"><input type="checkbox" id="tf" checked onchange="sv('financeWords',this.checked)"><span class="ts"></span></label></div>
+        <div class="tr"><span class="tl">Potty reminders</span><label class="tog"><input type="checkbox" id="tp" checked onchange="sv('pottyActive',this.checked)"><span class="ts"></span></label></div>
+      </div>
+      <div class="ps"><div class="pl">KEYS SMASHED TODAY</div>
+        <div style="font-size:26px;font-family:'Fredoka One',cursive;color:var(--yellow)" id="pp-ct">0</div>
+      </div>
+      <button class="pclose" style="margin-bottom:6px" onclick="resetCt()">Reset smash count</button>
+      <button class="pclose" onclick="closePP()">Close Panel</button>
+    </div>
+  </div>
+
+  <div id="cel"></div>
+</div>
+
+<script>
+// ─── VOICE SETUP ─────────────────────────────────────────────────────────────
+let femaleVoice = null;
+function loadVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+  // Priority list: warm female voices across platforms
+  const preferred = ['Samantha','Google UK English Female','Microsoft Zira','Karen','Moira','Tessa','Fiona','Victoria','Google US English','en-AU'];
+  for (const name of preferred) {
+    const v = voices.find(v => v.name.includes(name) || v.lang.includes(name));
+    if (v) { femaleVoice = v; break; }
+  }
+  // Fallback: any English female-sounding voice
+  if (!femaleVoice) {
+    femaleVoice = voices.find(v => v.lang.startsWith('en') && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('woman'))) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+  }
+}
+window.speechSynthesis.onvoiceschanged = loadVoice;
+loadVoice();
+
+function speak(text, rate=0.82, pitch=1.15) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (femaleVoice) u.voice = femaleVoice;
+  u.rate = rate; u.pitch = pitch; u.volume = 1;
+  window.speechSynthesis.speak(u);
+}
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const WORDS = {
+  A:[{e:'🍎',w:'Apple',t:'food'},{e:'🐊',w:'Alligator',t:'animal'},{e:'✈️',w:'Airplane',t:'world'},{e:'🏹',w:'Archery',t:'sport'},{e:'👨‍🚀',w:'Astronaut',t:'space'},{e:'🤖',w:'AI',t:'tech'},{e:'💰',w:'Asset',t:'crypto'},{e:'🔄',w:'Arbitrage',t:'finance'},{e:'🪂',w:'Airdrop',t:'crypto'},{e:'📉',w:'APY',t:'finance'}],
+  B:[{e:'🍌',w:'Banana',t:'food'},{e:'🐝',w:'Bee',t:'animal'},{e:'⛵',w:'Boat',t:'world'},{e:'⚽',w:'Ball',t:'sport'},{e:'₿',w:'Bitcoin',t:'crypto'},{e:'⛓️',w:'Blockchain',t:'crypto'},{e:'📊',w:'Bull market',t:'finance'},{e:'🐻',w:'Bear market',t:'finance'},{e:'🎈',w:'Balloon',t:'world'},{e:'🦋',w:'Butterfly',t:'animal'}],
+  C:[{e:'🐱',w:'Cat',t:'animal'},{e:'🥕',w:'Carrot',t:'food'},{e:'🚗',w:'Car',t:'world'},{e:'🏏',w:'Cricket',t:'sport'},{e:'💻',w:'Computer',t:'tech'},{e:'🪙',w:'Crypto',t:'crypto'},{e:'📈',w:'Capital',t:'finance'},{e:'⛅',w:'Cloud',t:'world'},{e:'🍰',w:'Cake',t:'food'}],
+  D:[{e:'🐶',w:'Dog',t:'animal'},{e:'🍩',w:'Donut',t:'food'},{e:'💎',w:'Diamond',t:'world'},{e:'📈',w:'Dividend',t:'finance'},{e:'🦆',w:'Duck',t:'animal'},{e:'🥁',w:'Drum',t:'world'},{e:'🚁',w:'Drone',t:'tech'},{e:'💰',w:'DeFi',t:'crypto'}],
+  E:[{e:'🐘',w:'Elephant',t:'animal'},{e:'🥚',w:'Egg',t:'food'},{e:'🌍',w:'Earth',t:'world'},{e:'⚡',w:'Energy',t:'world'},{e:'🏋️',w:'Exercise',t:'sport'},{e:'💹',w:'ETF',t:'finance'},{e:'Ξ',w:'Ethereum',t:'crypto'},{e:'📧',w:'Email',t:'tech'}],
+  F:[{e:'🐟',w:'Fish',t:'animal'},{e:'🍓',w:'Fruit',t:'food'},{e:'⚽',w:'Football',t:'sport'},{e:'🚒',w:'Fire truck',t:'world'},{e:'🦊',w:'Fox',t:'animal'},{e:'💸',w:'Fees',t:'finance'},{e:'😱',w:'FOMO',t:'crypto'},{e:'📂',w:'Folder',t:'tech'}],
+  G:[{e:'🦒',w:'Giraffe',t:'animal'},{e:'🍇',w:'Grapes',t:'food'},{e:'🏌️',w:'Golf',t:'sport'},{e:'🌏',w:'Globe',t:'world'},{e:'⛽',w:'Gas fee',t:'crypto'},{e:'📈',w:'Growth',t:'finance'},{e:'🎮',w:'Game',t:'tech'}],
+  H:[{e:'🐴',w:'Horse',t:'animal'},{e:'🍯',w:'Honey',t:'food'},{e:'🏒',w:'Hockey',t:'sport'},{e:'🏠',w:'House',t:'world'},{e:'💎',w:'HODL',t:'crypto'},{e:'📊',w:'Hedge',t:'finance'},{e:'🎧',w:'Headphones',t:'tech'}],
+  I:[{e:'🍦',w:'Ice cream',t:'food'},{e:'🦎',w:'Iguana',t:'animal'},{e:'🏝️',w:'Island',t:'world'},{e:'🥇',w:'Ice skate',t:'sport'},{e:'💡',w:'Idea',t:'tech'},{e:'📈',w:'Inflation',t:'finance'},{e:'🔗',w:'Interop',t:'crypto'}],
+  J:[{e:'🦁',w:'Jaguar',t:'animal'},{e:'🍊',w:'Juice',t:'food'},{e:'🤸',w:'Jumping',t:'sport'},{e:'🚀',w:'Jupiter',t:'crypto'},{e:'🎶',w:'Jazz',t:'world'},{e:'🕹️',w:'Joystick',t:'tech'}],
+  K:[{e:'🦘',w:'Kangaroo',t:'animal'},{e:'🥝',w:'Kiwi',t:'food'},{e:'🪁',w:'Kite',t:'sport'},{e:'🔑',w:'Key',t:'world'},{e:'🔐',w:'Wallet key',t:'crypto'},{e:'⌨️',w:'Keyboard',t:'tech'}],
+  L:[{e:'🦁',w:'Lion',t:'animal'},{e:'🍋',w:'Lemon',t:'food'},{e:'🏊',w:'Lap swim',t:'sport'},{e:'🚀',w:'Lamport',t:'crypto'},{e:'📒',w:'Ledger',t:'finance'},{e:'💡',w:'Light bulb',t:'tech'},{e:'🌿',w:'Leaf',t:'world'}],
+  M:[{e:'🐒',w:'Monkey',t:'animal'},{e:'🥭',w:'Mango',t:'food'},{e:'🌙',w:'Moon',t:'space'},{e:'⛏️',w:'Mining',t:'crypto'},{e:'📊',w:'Market',t:'finance'},{e:'📱',w:'Mobile',t:'tech'},{e:'🎵',w:'Music',t:'world'}],
+  N:[{e:'🎵',w:'Notes',t:'world'},{e:'🥜',w:'Nuts',t:'food'},{e:'🦎',w:'Newt',t:'animal'},{e:'🖥️',w:'Node',t:'crypto'},{e:'🖼️',w:'NFT',t:'crypto'},{e:'🔢',w:'Numbers',t:'tech'}],
+  O:[{e:'🐙',w:'Octopus',t:'animal'},{e:'🍊',w:'Orange',t:'food'},{e:'🌊',w:'Ocean',t:'world'},{e:'🏅',w:'Olympics',t:'sport'},{e:'🔐',w:'On-chain',t:'crypto'},{e:'📈',w:'Options',t:'finance'}],
+  P:[{e:'🐼',w:'Panda',t:'animal'},{e:'🍕',w:'Pizza',t:'food'},{e:'🏓',w:'Ping pong',t:'sport'},{e:'🪐',w:'Planet',t:'space'},{e:'👻',w:'Phantom',t:'crypto'},{e:'📊',w:'Portfolio',t:'finance'},{e:'💻',w:'Python',t:'tech'}],
+  Q:[{e:'👸',w:'Queen',t:'world'},{e:'🦆',w:'Quail',t:'animal'},{e:'❓',w:'Question',t:'world'},{e:'📊',w:'Quant',t:'finance'},{e:'📱',w:'QR code',t:'tech'}],
+  R:[{e:'🐇',w:'Rabbit',t:'animal'},{e:'🌈',w:'Rainbow',t:'world'},{e:'🏃',w:'Running',t:'sport'},{e:'🚀',w:'Rocket',t:'space'},{e:'📈',w:'ROI',t:'finance'},{e:'💰',w:'Rewards',t:'crypto'},{e:'🤖',w:'Robot',t:'tech'}],
+  S:[{e:'🐍',w:'Snake',t:'animal'},{e:'🍓',w:'Strawberry',t:'food'},{e:'🏊',w:'Swimming',t:'sport'},{e:'⭐',w:'Star',t:'space'},{e:'◎',w:'SOL',t:'crypto'},{e:'📈',w:'Stocks',t:'finance'},{e:'⚡',w:'Solana',t:'crypto'},{e:'🔐',w:'Smart contract',t:'tech'}],
+  T:[{e:'🐯',w:'Tiger',t:'animal'},{e:'🍅',w:'Tomato',t:'food'},{e:'🎾',w:'Tennis',t:'sport'},{e:'🔭',w:'Telescope',t:'space'},{e:'🪙',w:'Token',t:'crypto'},{e:'💰',w:'Treasury',t:'finance'},{e:'⌨️',w:'Terminal',t:'tech'}],
+  U:[{e:'🦄',w:'Unicorn',t:'animal'},{e:'☂️',w:'Umbrella',t:'world'},{e:'🌌',w:'Universe',t:'space'},{e:'🔗',w:'URL',t:'tech'},{e:'💵',w:'USD',t:'finance'}],
+  V:[{e:'🦅',w:'Vulture',t:'animal'},{e:'🥦',w:'Veggies',t:'food'},{e:'🏐',w:'Volleyball',t:'sport'},{e:'🌋',w:'Volcano',t:'world'},{e:'✅',w:'Validator',t:'crypto'},{e:'📈',w:'Value',t:'finance'}],
+  W:[{e:'🐋',w:'Whale',t:'animal'},{e:'🍉',w:'Watermelon',t:'food'},{e:'🏄',w:'Waves',t:'sport'},{e:'🌍',w:'World',t:'world'},{e:'👛',w:'Wallet',t:'crypto'},{e:'🌐',w:'Web3',t:'tech'},{e:'📈',w:'Wealth',t:'finance'}],
+  X:[{e:'🎸',w:'Xylophone',t:'world'},{e:'🦎',w:'Xenops',t:'animal'},{e:'❌',w:'X marks spot',t:'world'},{e:'🔗',w:'Cross-chain',t:'crypto'}],
+  Y:[{e:'🧶',w:'Yarn',t:'world'},{e:'🍠',w:'Yam',t:'food'},{e:'🧘',w:'Yoga',t:'sport'},{e:'💰',w:'Yield',t:'finance'},{e:'🪙',w:'YAP',t:'crypto'}],
+  Z:[{e:'🦓',w:'Zebra',t:'animal'},{e:'⚡',w:'Zap',t:'crypto'},{e:'😴',w:'Zzz sleep',t:'world'},{e:'🔢',w:'Zero',t:'tech'}]
+};
+
+const PHONICS = {A:'aah',B:'buh',C:'kuh',D:'duh',E:'eh',F:'fuh',G:'guh',H:'huh',I:'ih',J:'juh',K:'kuh',L:'luh',M:'muh',N:'nuh',O:'oh',P:'puh',Q:'kwuh',R:'ruh',S:'sss',T:'tuh',U:'uh',V:'vuh',W:'wuh',X:'ks',Y:'yuh',Z:'zzz'};
+
+const NUMS = {
+  0:{label:'Zero',desc:'nothing at all!',emoji:'🫙',ex:[{e:'🌑',w:'Zero moons',t:'count'},{e:'🪙',w:'Zero fees — almost!',t:'crypto'},{e:'🦸',w:'Zero gravity',t:'world'}]},
+  1:{label:'One',desc:'just one, special and unique!',emoji:'☝️',ex:[{e:'🌍',w:'One planet Earth',t:'real'},{e:'🥇',w:'First place',t:'sport'},{e:'🔑',w:'One wallet key',t:'crypto'},{e:'💵',w:'One dollar',t:'finance'}]},
+  2:{label:'Two',desc:'a pair of things!',emoji:'✌️',ex:[{e:'👟',w:'Two shoes',t:'real'},{e:'🤝',w:'Two friends',t:'real'},{e:'📊',w:'Double your money',t:'finance'},{e:'🔗',w:'Two blockchains',t:'crypto'}]},
+  3:{label:'Three',desc:'a little group!',emoji:'🤟',ex:[{e:'🚦',w:'Three traffic lights',t:'real'},{e:'🍀',w:'Three-leaf clover',t:'real'},{e:'🏆',w:'Top three finish',t:'sport'},{e:'📈',w:'Three percent growth',t:'finance'}]},
+  4:{label:'Four',desc:'like the corners of a square!',emoji:'🖖',ex:[{e:'🐾',w:'Four paws',t:'animal'},{e:'🍀',w:'Four-leaf lucky clover',t:'real'},{e:'⏰',w:'Four seasons',t:'real'},{e:'💰',w:'Four percent yield',t:'finance'}]},
+  5:{label:'Five',desc:'one whole hand!',emoji:'🖐️',ex:[{e:'⭐',w:'Five gold stars',t:'real'},{e:'🏅',w:'High five!',t:'sport'},{e:'🔑',w:'Five SOL',t:'crypto'},{e:'📊',w:'Five percent ROI',t:'finance'}]},
+  6:{label:'Six',desc:'half a dozen!',emoji:'6️⃣',ex:[{e:'🎲',w:'Six on a dice',t:'real'},{e:'🕕',w:'Six o\'clock',t:'real'},{e:'🕷️',w:'Six spider legs',t:'animal'},{e:'💹',w:'Six-figure salary',t:'finance'}]},
+  7:{label:'Seven',desc:'lucky seven!',emoji:'7️⃣',ex:[{e:'🌈',w:'Seven rainbow colours',t:'real'},{e:'🍀',w:'Lucky seven',t:'real'},{e:'📅',w:'Seven days a week',t:'real'},{e:'🎰',w:'Lucky seven seven seven',t:'finance'}]},
+  8:{label:'Eight',desc:'two circles stacked!',emoji:'8️⃣',ex:[{e:'🐙',w:'Eight octopus arms',t:'animal'},{e:'🕸️',w:'Eight spider legs',t:'animal'},{e:'🎱',w:'Magic eight ball',t:'real'},{e:'💻',w:'Eight gigs of RAM',t:'tech'}]},
+  9:{label:'Nine',desc:'almost ten!',emoji:'9️⃣',ex:[{e:'🐱',w:'Nine cat lives',t:'animal'},{e:'⚽',w:'Nine players',t:'sport'},{e:'🌌',w:'Nine planets',t:'space'},{e:'💰',w:'Nine percent APY',t:'crypto'}]},
+  10:{label:'Ten',desc:'both hands together!',emoji:'🙌',ex:[{e:'🖐️',w:'Ten fingers',t:'real'},{e:'🎯',w:'Perfect ten',t:'sport'},{e:'🏆',w:'Top ten',t:'sport'},{e:'💸',w:'Ten times your money',t:'finance'}]},
+  11:{label:'Eleven',desc:'one more than ten!',emoji:'1️⃣1️⃣',ex:[{e:'⚽',w:'Eleven football players',t:'sport'},{e:'🎂',w:'Eleven candles',t:'real'},{e:'🔢',w:'Binary eleven',t:'tech'}]},
+  12:{label:'Twelve',desc:'a whole dozen!',emoji:'1️⃣2️⃣',ex:[{e:'🥚',w:'Twelve eggs in a dozen',t:'real'},{e:'📅',w:'Twelve months',t:'real'},{e:'🕛',w:'Twelve o\'clock',t:'real'},{e:'🌕',w:'Twelve full moons',t:'space'}]},
+  20:{label:'Twenty',desc:'two groups of ten!',emoji:'2️⃣0️⃣',ex:[{e:'🍬',w:'Twenty sweets',t:'real'},{e:'📊',w:'Twenty percent off',t:'finance'},{e:'👣',w:'Twenty steps',t:'real'}]},
+};
+
+const SONGS = [
+  {key:'1',name:'Wheels on the Bus',sub:'Press 1',yt:'https://www.youtube.com/embed/e_04ZrNroTo?autoplay=1&rel=0&modestbranding=1'},
+  {key:'2',name:'Baby Shark',sub:'Press 2',yt:'https://www.youtube.com/embed/XqZsoesa55w?autoplay=1&rel=0&modestbranding=1'},
+  {key:'3',name:'Twinkle Little Star',sub:'Press 3',yt:'https://www.youtube.com/embed/yCjJyiqpAuU?autoplay=1&rel=0&modestbranding=1'},
+  {key:'4',name:"Row Your Boat",sub:'Press 4',yt:'https://www.youtube.com/embed/0TgLtF3PMOc?autoplay=1&rel=0&modestbranding=1'},
+  {key:'5',name:'Old MacDonald',sub:'Press 5',yt:'https://www.youtube.com/embed/5WT9D4BhCNs?autoplay=1&rel=0&modestbranding=1'},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let mode = 'abc';
+let smash = parseInt(localStorage.getItem('smash')||'0');
+let ptLog = JSON.parse(localStorage.getItem('ptLog')||'[]');
+let cfg = JSON.parse(localStorage.getItem('cfg')||'{}');
+let ptTimer = null;
+let holdInt = null;
+let photos = JSON.parse(localStorage.getItem('photos')||'[]');
+let countNum = 0;
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  buildBg(); buildSongBars(); buildSongList(); buildPtLog(); loadPhotos();
+  updateCt(); applyCfg(); schedulePotty();
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+}
+
+function applyCfg() {
+  if (cfg.toddlerName) { document.getElementById('tname').value=cfg.toddlerName; document.getElementById('myday-hdr').textContent=`How was ${cfg.toddlerName}'s day?`; document.getElementById('pt-msg').textContent=`Time for ${cfg.toddlerName} to try the potty!`; }
+  if (cfg.pottyInterval) document.getElementById('pi-sel').value=cfg.pottyInterval;
+  document.getElementById('tc').checked = cfg.cryptoWords!==false;
+  document.getElementById('tf').checked = cfg.financeWords!==false;
+  document.getElementById('tp').checked = cfg.pottyActive!==false;
+  document.getElementById('pt-sub').textContent = `Next reminder in ${cfg.pottyInterval||45} min`;
+  document.getElementById('pp-ct').textContent = smash;
+}
+
+function sv(k,v) { cfg[k]=v; localStorage.setItem('cfg',JSON.stringify(cfg)); applyCfg(); if(k==='pottyInterval'||k==='pottyActive') schedulePotty(); }
+function resetCt() { smash=0; localStorage.setItem('smash',0); updateCt(); document.getElementById('pp-ct').textContent=0; }
+
+// ─── FULLSCREEN ───────────────────────────────────────────────────────────────
+function toggleFS() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement&&!document.webkitFullscreenElement) (el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen).call(el);
+  else (document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen).call(document);
+}
+function onFsChange() { document.getElementById('fsbtn').textContent = (document.fullscreenElement||document.webkitFullscreenElement)?'✕ FS':'⛶ FS'; }
+
+// ─── MODE ─────────────────────────────────────────────────────────────────────
+function setMode(m) {
+  mode=m;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['abc','num','song','myday','potty'][i]===m));
+  ['abc-view','num-view','song-view','myday-view','potty-view'].forEach(id=>{ document.getElementById(id).style.display=id.startsWith(m)?'flex':'none'; });
+  if(m==='potty') buildPtLog();
+}
+
+// ─── KEY ──────────────────────────────────────────────────────────────────────
+function onKey(e) {
+  if (document.getElementById('pp').classList.contains('open')) return;
+  if (document.getElementById('song-modal').classList.contains('open')) { if(e.key==='Escape') closeSongModal(); return; }
+  if (e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  const k = e.key.toUpperCase();
+  const d = parseInt(e.key);
+  if (mode==='abc'&&/^[A-Z]$/.test(k)) { e.preventDefault(); showLetter(k); }
+  else if (mode==='num'&&e.key>='0'&&e.key<='9') { e.preventDefault(); showNumber(d,true); }
+  else if (mode==='song') { const s=SONGS.find(s=>s.key===e.key); if(s) playSong(s); }
+}
+
+// ─── ABC ──────────────────────────────────────────────────────────────────────
+function showLetter(l) {
+  smash++; localStorage.setItem('smash',smash); updateCt();
+  const el=document.getElementById('big-letter');
+  el.textContent=l; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  const firstWord = (WORDS[l]||[]).filter(w=>['food','animal','world'].includes(w.t))[0]||WORDS[l]?.[0];
+  document.getElementById('ph-line').textContent=`"${PHONICS[l]}" — like in ${firstWord?firstWord.w:'...'} !`;
+  renderCards(l,'word-cards');
+  // speak just the letter sound, lowercase so no "capital"
+  speak(`${l.toLowerCase()}. ${PHONICS[l]}`);
+}
+
+function renderCards(l,containerId) {
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  let pool=[...(WORDS[l]||[])];
+  if(cfg.cryptoWords===false) pool=pool.filter(w=>w.t!=='crypto');
+  if(cfg.financeWords===false) pool=pool.filter(w=>w.t!=='finance');
+  const basic=pool.filter(w=>['food','animal','world','sport','space'].includes(w.t));
+  const special=pool.filter(w=>['crypto','finance','tech'].includes(w.t));
+  const picked=shuffle(basic).slice(0,2).concat(shuffle(special).slice(0,2));
+  shuffle(picked).forEach((word,i)=>{
+    const card=document.createElement('div');
+    card.className='wcard'; card.style.animationDelay=`${i*.05}s`;
+    card.innerHTML=`<span class="ce">${word.e}</span><span class="cw">${word.w}</span><span class="ct tag-${word.t}">${word.t.toUpperCase()}</span>`;
+    card.onclick=()=>speak(word.w,0.78,1.1);
+    c.appendChild(card);
+  });
+}
+
+function updateCt() {
+  const n=cfg.toddlerName?`${cfg.toddlerName} smashed`:'Keys smashed';
+  ['abc-ct','num-ct'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=`${n} ${smash} keys today`;});
+  document.getElementById('pp-ct').textContent=smash;
+}
+
+// ─── NUMBERS ─────────────────────────────────────────────────────────────────
+function showNumber(n, fromKey=false) {
+  if (!fromKey) {} // count step handles its own smash counting
+  else { smash++; localStorage.setItem('smash',smash); updateCt(); }
+  countNum = n;
+  const data = NUMS[n] || {label:`${n}`,desc:'a big number!',emoji:'🔢',ex:[{e:'🔢',w:`${n} things`,t:'count'}]};
+  const el=document.getElementById('big-num');
+  el.textContent=n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  document.getElementById('num-line').textContent=`${data.label} — ${data.desc}`;
+
+  // dots (cap at 20 for display)
+  const dots=document.getElementById('dot-visual');
+  dots.innerHTML='';
+  if(n===0) { dots.innerHTML='<span style="font-size:12px;color:var(--text-muted);font-weight:800">Nothing here!</span>'; }
+  else {
+    const show=Math.min(n,20);
+    for(let i=0;i<show;i++){
+      const d=document.createElement('div');
+      d.className='dot'; d.style.animationDelay=`${i*.05}s`;
+      dots.appendChild(d);
+    }
+    if(n>20) { const more=document.createElement('span'); more.style.cssText='font-size:11px;color:var(--text-muted);font-weight:800;align-self:center'; more.textContent=`+${n-20} more`; dots.appendChild(more); }
+  }
+
+  // cards
+  const c=document.getElementById('num-cards'); c.innerHTML='';
+  let pool=[...(data.ex||[])];
+  if(cfg.cryptoWords===false) pool=pool.filter(w=>w.t!=='crypto');
+  if(cfg.financeWords===false) pool=pool.filter(w=>w.t!=='finance');
+  shuffle(pool).slice(0,4).forEach((item,i)=>{
+    const card=document.createElement('div');
+    card.className='wcard'; card.style.animationDelay=`${i*.05}s`;
+    const tag=item.t==='count'?'count':item.t==='crypto'?'crypto':item.t==='finance'?'finance':item.t==='tech'?'tech':item.t==='animal'?'animal':item.t==='sport'?'sport':item.t==='space'?'space':'real';
+    card.innerHTML=`<span class="ce">${item.e}</span><span class="cw">${item.w}</span><span class="ct tag-${tag}">${tag.toUpperCase()}</span>`;
+    card.onclick=()=>speak(item.w,0.78,1.1);
+    c.appendChild(card);
+  });
+
+  // speak: name + description only, no repeated digit
+  speak(`${data.label}! ${data.desc}`,0.8,1.15);
+}
+
+function countStep(delta) {
+  smash++; localStorage.setItem('smash',smash); updateCt();
+  const next = Math.max(0, Math.min(20, countNum+delta));
+  showNumber(next, false);
+}
+
+// ─── SONGS ───────────────────────────────────────────────────────────────────
+function buildSongBars() {
+  const v=document.getElementById('song-bars');
+  for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bar';b.style.cssText=`height:${15+Math.random()*50}px;--d:${.3+Math.random()*.5}s;animation-delay:${Math.random()*.5}s`;v.appendChild(b);}
+}
+function buildSongList() {
+  const l=document.getElementById('song-list');
+  SONGS.forEach(s=>{
+    const item=document.createElement('div');
+    item.className='sitem';item.id=`s-${s.key}`;
+    item.innerHTML=`<div class="sbadge">${s.key}</div><div><div class="sname">${s.name}</div><div class="ssub">${s.sub}</div></div><div style="font-size:15px;margin-left:auto">▶</div>`;
+    item.onclick=()=>playSong(s);
+    l.appendChild(item);
+  });
+}
+function playSong(s) {
+  document.querySelectorAll('.sitem').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`s-${s.key}`).classList.add('active');
+  document.querySelectorAll('.bar').forEach(b=>b.classList.add('play'));
+  document.getElementById('song-title').textContent=s.name;
+  // open in modal iframe
+  document.getElementById('song-iframe').src=s.yt;
+  document.getElementById('song-modal').classList.add('open');
+}
+function closeSongModal() {
+  document.getElementById('song-modal').classList.remove('open');
+  document.getElementById('song-iframe').src='';
+  document.querySelectorAll('.bar').forEach(b=>b.classList.remove('play'));
+  document.getElementById('song-title').textContent='Songs!';
+  document.querySelectorAll('.sitem').forEach(el=>el.classList.remove('active'));
+}
+
+// ─── MY DAY ───────────────────────────────────────────────────────────────────
+function handlePhotos(e) {
+  Array.from(e.target.files).slice(0,6).forEach(f=>{
+    const r=new FileReader();
+    r.onload=ev=>{photos.unshift(ev.target.result);if(photos.length>6)photos=photos.slice(0,6);localStorage.setItem('photos',JSON.stringify(photos));loadPhotos();};
+    r.readAsDataURL(f);
+  });
+}
+function loadPhotos() {
+  const s=document.getElementById('photo-strip');s.innerHTML='';
+  (photos.length?photos.slice(0,3):['','',' ']).forEach((src,i)=>{
+    const sl=document.createElement('div');sl.className='pslot';
+    if(src){const img=document.createElement('img');img.src=src;sl.appendChild(img);}
+    else sl.textContent=['📷','🖼️','✨'][i];
+    s.appendChild(sl);
+  });
+}
+function logFeel(f,btn) {
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  speak(`I feel ${f}!`,0.8,1.2);
+  celebrate();
+  setTimeout(()=>document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('chosen')),2500);
+}
+
+// ─── POTTY ────────────────────────────────────────────────────────────────────
+function schedulePotty() {
+  clearInterval(ptTimer);
+  if(cfg.pottyActive===false) return;
+  const m=parseInt(cfg.pottyInterval||45);
+  ptTimer=setInterval(showPottyBanner,m*60*1000);
+}
+function showPottyBanner() {
+  const n=cfg.toddlerName||'you';
+  document.getElementById('pb-msg').textContent=`Time for ${n} to try the potty! 🚽`;
+  document.getElementById('potty-banner').classList.add('show');
+  speak('Time to try the potty!',0.8,1.15);
+}
+function pottyAns(yes) {
+  document.getElementById('potty-banner').classList.remove('show');
+  const e={time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),yes};
+  ptLog.unshift(e); if(ptLog.length>20)ptLog=ptLog.slice(0,20);
+  localStorage.setItem('ptLog',JSON.stringify(ptLog));
+  buildPtLog();
+  if(yes){celebrate();speak('Yay! Great job! You used the potty!',0.8,1.2);}
+  else speak('Okay! We will try again soon.',0.82,1.1);
+}
+function buildPtLog() {
+  const c=document.getElementById('pt-log-entries');c.innerHTML='';
+  ptLog.slice(0,12).forEach(e=>{const el=document.createElement('div');el.className=`loge ${e.yes?'ly':'ln'}`;el.textContent=`${e.time} ${e.yes?'✓':'–'}`;c.appendChild(el);});
+}
+
+// ─── PARENT PANEL ─────────────────────────────────────────────────────────────
+function startHold(e){if(e)e.preventDefault();let p=0;holdInt=setInterval(()=>{p+=50;if(p>=2000){endHold();openPP();}},50);}
+function endHold(){clearInterval(holdInt);}
+function openPP(){document.getElementById('pp').classList.add('open');applyCfg();}
+function closePP(){document.getElementById('pp').classList.remove('open');}
+
+// ─── CELEBRATE ────────────────────────────────────────────────────────────────
+function celebrate() {
+  const box=document.getElementById('cel');box.style.display='block';box.innerHTML='';
+  const cols=['#FFD600','#FF6B6B','#00E676','#40C4FF','#E040FB','#FFAB40'];
+  for(let i=0;i<50;i++){const p=document.createElement('div');p.className='cp';p.style.cssText=`left:${Math.random()*100}%;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};width:${6+Math.random()*10}px;height:${6+Math.random()*10}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;box.appendChild(p);}
+  setTimeout(()=>{box.style.display='none';box.innerHTML='';},3000);
+}
+
+// ─── BG ───────────────────────────────────────────────────────────────────────
+function buildBg(){const c=document.getElementById('bgp');for(let i=0;i<8;i++){const p=document.createElement('div');p.className='ptc';const s=40+Math.random()*80;p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*-10}s;`;c.appendChild(p);}}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+init();
+</script>
+</body>
+</html>
